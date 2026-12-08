@@ -1,3 +1,5 @@
+> Phase 1 security update: dependencies and CI are updated. These pages still display public demo data; authentication and LMS integration remain unfinished. Read [SECURITY.md](SECURITY.md) and the [Phase 1 roadmap](https://github.com/FarhanZulkarnainHarahap/Learnova-Api/blob/main/LEARNOVA_PRODUCTION_ROADMAP.md) before deployment.
+
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:2563EB,100:38BDF8&text=Learnova%20Web&fontColor=FFFFFF&fontSize=46&fontAlignY=35&desc=Learning%20Platform%20UI%20with%20Role-Based%20Dashboards&descAlignY=58&animation=fadeIn" alt="Learnova Web animated header" />
 </p>
@@ -7,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-16.2.7-0F172A?style=for-the-badge&logo=nextdotjs" alt="Next.js" />
+  <img src="https://img.shields.io/badge/Next.js-16.5.0-0F172A?style=for-the-badge&logo=nextdotjs" alt="Next.js" />
   <img src="https://img.shields.io/badge/React-19.2.4-2563EB?style=for-the-badge&logo=react&logoColor=white" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=0F172A" alt="Tailwind CSS" />
@@ -65,7 +67,7 @@ Admin Console        Login -> Users -> Courses -> Approvals -> Payments -> Analy
 ## Getting Started
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -76,6 +78,7 @@ Open `http://localhost:3000`.
 ```bash
 npm run dev
 npm run lint
+npm run typecheck
 npm run build
 npm run start
 ```
