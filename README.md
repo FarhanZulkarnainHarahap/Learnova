@@ -1,4 +1,4 @@
-> Phase 1 security update: dependencies and CI are updated. The UI has been redesigned, but these pages still display public demo data; authentication and LMS integration remain unfinished. Read [SECURITY.md](SECURITY.md) and the [Phase 1 roadmap](https://github.com/FarhanZulkarnainHarahap/Learnova-Api/blob/main/LEARNOVA_PRODUCTION_ROADMAP.md) before deployment.
+> Phase 1 security update: dependencies and CI are updated. The UI has been redesigned and login is connected to the API, but dashboard content is still demo data; authentication and LMS integration remain unfinished. Read [SECURITY.md](SECURITY.md) and the [Phase 1 roadmap](https://github.com/FarhanZulkarnainHarahap/Learnova-Api/blob/main/LEARNOVA_PRODUCTION_ROADMAP.md) before deployment.
 
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:2563EB,100:38BDF8&text=Learnova%20Web&fontColor=FFFFFF&fontSize=46&fontAlignY=35&desc=Learning%20Platform%20UI%20with%20Role-Based%20Dashboards&descAlignY=58&animation=fadeIn" alt="Learnova Web animated header" />
@@ -19,7 +19,7 @@
 
 **Learnova Web** is the frontend for a learning platform: students follow courses, instructors manage course content, and admins handle reviews, payments and users.
 
-**Status: public preview.** Every page renders labelled demo data. Authentication, enrollment, payments and the lesson player are not connected to the API yet (see [SECURITY.md](SECURITY.md)).
+**Status: preview.** Login, registration and logout are connected to Learnova-Api (session in an httpOnly cookie, see [SECURITY.md](SECURITY.md)). Dashboards require a signed-in user of the matching role, but their content is still labelled demo data. Enrollment, payments and the lesson player are not connected yet.
 
 ```txt
 app/
@@ -28,10 +28,12 @@ app/
   dashboard/{student,lecture,admin}/page.tsx
   layout.tsx, globals.css  fonts, tokens, motion rules
 components/
+  auth/actions.ts          Server Actions: login, register, logout
   ui/                      button, badge, panel, notice, progress, drawer, segmented, tabs, data-table, empty-state
   landing/ auth/ dashboard/ currency/ motion/
 data/                      demo courses and demo dashboard records
 lib/                       currency formatting, form validation
+lib/server/                API client and session (server-only)
 ```
 
 ## Design
@@ -47,9 +49,9 @@ The visual system ("meja belajar editorial") is documented in [DESIGN.md](DESIGN
 
 | Area | State |
 | --- | --- |
-| Login and registration forms | Validate in the browser, mirror the API rules, send nothing |
+| Login, registration, logout | **Connected** to the API through Server Actions |
 | Course catalogue | Six demo courses; search and filters run locally |
-| Dashboards | Demo personas and records (example.com emails), `noindex` |
+| Dashboards | Require a session of the right role; content is demo records (example.com emails), `noindex` |
 | Continue lesson, create course | Disabled, with the reason shown |
 | Admin approve/reject | Not offered: the API has no moderation endpoint |
 | Exchange rates | Static estimates, not market rates |
@@ -58,8 +60,11 @@ The visual system ("meja belajar editorial") is documented in [DESIGN.md](DESIGN
 
 ```bash
 npm ci
+cp .env.example .env.local   # set LEARNOVA_API_URL (and LEARNOVA_WEB_KEY)
 npm run dev
 ```
+
+Login needs Learnova-Api running at `LEARNOVA_API_URL`.
 
 Open `http://localhost:3000`.
 
@@ -71,7 +76,7 @@ npm run lint
 npm run typecheck
 npm run build
 npm run start
-npm test             # Playwright unit + e2e (starts `next start` on port 3100; run `npm run build` first)
+npm test             # Playwright unit + e2e (starts a stub API on 4199 and `next start` on 3100; run `npm run build` first)
 npm run test:unit    # unit tests only, no server
 npm run screenshots  # 7 routes x 5 widths into docs/screenshots/after
 ```
@@ -83,12 +88,12 @@ Playwright needs its Chromium (`npx playwright install chromium`) and the system
 | Route | Description |
 | --- | --- |
 | `/` | Landing page and demo catalogue |
-| `/auth/login` | Login form (not connected) |
-| `/auth/register` | Student registration form (not connected) |
-| `/auth/register-instructor` | Instructor registration form (not connected) |
-| `/dashboard/student` | Student dashboard (demo) |
-| `/dashboard/lecture` | Instructor dashboard (demo) |
-| `/dashboard/admin` | Admin console (demo) |
+| `/auth/login` | Login |
+| `/auth/register` | Student registration (signs in on success) |
+| `/auth/register-instructor` | Instructor registration (account waits for admin approval) |
+| `/dashboard/student` | Student dashboard (students only; demo content) |
+| `/dashboard/lecture` | Instructor dashboard (instructors only; demo content) |
+| `/dashboard/admin` | Admin console (admins only; demo content) |
 
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&height=110&section=footer&color=0:38BDF8,100:2563EB" alt="Animated footer" />

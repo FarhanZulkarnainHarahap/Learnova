@@ -18,24 +18,16 @@ const groups = [
       { href: "/auth/register-instructor", label: "Daftar sebagai instruktur" },
     ],
   },
-  {
-    title: "Dashboard demo",
-    links: [
-      { href: "/dashboard/student", label: "Siswa" },
-      { href: "/dashboard/lecture", label: "Instruktur" },
-      { href: "/dashboard/admin", label: "Admin" },
-    ],
-  },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="on-night bg-night text-night-ink-muted">
-      <div className="mx-auto grid max-w-page gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.3fr_repeat(3,1fr)]">
+      <div className="mx-auto grid max-w-page gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.6fr_repeat(2,1fr)]">
         <div>
           <Logo tone="white" />
           <p className="mt-4 max-w-xs text-sm leading-6">
-            Pratinjau platform kursus online. Data kursus dan dashboard di situs ini adalah contoh.
+            Platform kursus online. Katalog kursus dan isi dashboard di situs ini masih contoh.
           </p>
         </div>
         {groups.map((group) => (

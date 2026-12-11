@@ -1,19 +1,30 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { personas } from "@/data/demo-dashboard";
+import { logout } from "@/app/auth/actions";
 import { DashboardNavDrawer } from "./dashboard/dashboard-nav-drawer";
 import { Logo } from "./site-header";
 import { DemoBadge } from "./ui/badge";
 import { Icon, type IconName } from "./ui-icon";
 
 export type Role = "student" | "lecture" | "admin";
+
+/** The signed-in user as verified by the API; only what the shell displays. */
+export type ShellUser = { name: string; email: string };
+
+export function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] ?? name;
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
+}
 type Section = { href: string; label: string; icon: IconName };
 
-export const roles: Record<Role, { title: string; href: string; switchLabel: string; sections: Section[] }> = {
+export const roles: Record<Role, { title: string; label: string; sections: Section[] }> = {
   student: {
     title: "Belajar",
-    href: "/dashboard/student",
-    switchLabel: "Siswa",
+    label: "Siswa",
     sections: [
       { href: "#lanjutkan", label: "Lanjutkan belajar", icon: "play" },
       { href: "#kursus-saya", label: "Kursus saya", icon: "book" },
@@ -22,8 +33,7 @@ export const roles: Record<Role, { title: string; href: string; switchLabel: str
   },
   lecture: {
     title: "Studio instruktur",
-    href: "/dashboard/lecture",
-    switchLabel: "Instruktur",
+    label: "Instruktur",
     sections: [
       { href: "#kursus", label: "Kursus", icon: "book" },
       { href: "#perlu-dilengkapi", label: "Perlu dilengkapi", icon: "list" },
@@ -31,8 +41,7 @@ export const roles: Record<Role, { title: string; href: string; switchLabel: str
   },
   admin: {
     title: "Konsol admin",
-    href: "/dashboard/admin",
-    switchLabel: "Admin",
+    label: "Admin",
     sections: [
       { href: "#tindakan", label: "Perlu tindakan", icon: "alert" },
       { href: "#tinjauan", label: "Antrean tinjauan", icon: "shield" },
@@ -41,6 +50,19 @@ export const roles: Record<Role, { title: string; href: string; switchLabel: str
     ],
   },
 };
+
+function LogoutButton() {
+  return (
+    <form action={logout}>
+      <button
+        type="submit"
+        className="flex h-10 w-full items-center gap-2 rounded-md px-3 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink"
+      >
+        <Icon name="logout" className="size-4" /> Keluar
+      </button>
+    </form>
+  );
+}
 
 function NavContent({ role }: { role: Role }) {
   const config = roles[role];
@@ -62,35 +84,12 @@ function NavContent({ role }: { role: Role }) {
           ))}
         </ul>
       </nav>
-      <nav aria-label="Ganti dashboard demo" className="mt-8">
-        <p className="px-3 text-[0.8125rem] font-semibold text-ink-subtle">Lihat demo sebagai</p>
-        <ul className="mt-2 space-y-0.5">
-          {(Object.keys(roles) as Role[]).map((key) => {
-            const current = key === role;
-            return (
-              <li key={key}>
-                <Link
-                  href={roles[key].href}
-                  aria-current={current ? "page" : undefined}
-                  className={`flex h-10 items-center justify-between rounded-md px-3 text-sm font-semibold transition-colors duration-(--dur-fast) ${
-                    current ? "bg-surface text-ink shadow-raised" : "text-ink-muted hover:bg-surface hover:text-ink"
-                  }`}
-                >
-                  {roles[key].switchLabel}
-                  {current && <Icon name="check" className="size-4 text-primary" />}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
     </>
   );
 }
 
-export function DashboardShell({ role, children }: { role: Role; children: ReactNode }) {
+export function DashboardShell({ role, user, children }: { role: Role; user: ShellUser; children: ReactNode }) {
   const config = roles[role];
-  const persona = personas[role];
 
   return (
     <div className="min-h-dvh bg-desk lg:grid lg:grid-cols-[16rem_1fr]">
@@ -102,9 +101,12 @@ export function DashboardShell({ role, children }: { role: Role; children: React
         <div className="mt-8 flex-1">
           <NavContent role={role} />
         </div>
-        <Link href="/" className="mt-6 flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink">
-          <Icon name="arrow-left" className="size-4" /> Kembali ke beranda
-        </Link>
+        <div className="mt-6 space-y-0.5">
+          <Link href="/" className="flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink">
+            <Icon name="arrow-left" className="size-4" /> Kembali ke beranda
+          </Link>
+          <LogoutButton />
+        </div>
       </aside>
       </div>
 
@@ -113,19 +115,22 @@ export function DashboardShell({ role, children }: { role: Role; children: React
           <div className="mx-auto flex h-16 max-w-dash items-center gap-3 px-5 sm:px-8">
             <DashboardNavDrawer title={config.title}>
               <NavContent role={role} />
-              <Link href="/" className="mt-8 flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink">
-                <Icon name="arrow-left" className="size-4" /> Kembali ke beranda
-              </Link>
+              <div className="mt-8 space-y-0.5">
+                <Link href="/" className="flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink">
+                  <Icon name="arrow-left" className="size-4" /> Kembali ke beranda
+                </Link>
+                <LogoutButton />
+              </div>
             </DashboardNavDrawer>
             <p className="truncate text-base font-bold text-ink">{config.title}</p>
             <DemoBadge />
             <div className="ml-auto flex items-center gap-3">
               <div className="hidden text-right sm:block">
-                <p className="text-sm font-semibold text-ink">{persona.name}</p>
-                <p className="text-[0.8125rem] text-ink-subtle">{persona.role} · persona demo</p>
+                <p className="max-w-48 truncate text-sm font-semibold text-ink">{user.name}</p>
+                <p className="max-w-48 truncate text-[0.8125rem] text-ink-subtle">{config.label} · {user.email}</p>
               </div>
               <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-primary-soft text-[0.8125rem] font-bold text-primary-ink">
-                {persona.initials}
+                {initials(user.name)}
               </span>
             </div>
           </div>

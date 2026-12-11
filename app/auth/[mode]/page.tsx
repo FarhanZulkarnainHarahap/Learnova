@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
 import { Logo } from "@/components/site-header";
 import { Icon } from "@/components/ui-icon";
+import { Notice } from "@/components/ui/notice";
+import { dashboardFor, getSession } from "@/lib/server/session";
 import { AUTH_MODES, isAuthMode, type AuthMode } from "@/lib/auth-validation";
 
 export const dynamicParams = false;
@@ -65,10 +67,22 @@ export async function generateMetadata({ params }: PageProps<"/auth/[mode]">): P
   return isAuthMode(mode) ? { title: copy[mode].metaTitle } : {};
 }
 
-export default async function AuthPage({ params }: PageProps<"/auth/[mode]">) {
+export default async function AuthPage({ params, searchParams }: PageProps<"/auth/[mode]">) {
   const { mode } = await params;
   if (!isAuthMode(mode)) notFound();
   const page = copy[mode];
+
+  // Already signed in (verified by the API): go to the user's own dashboard.
+  const session = await getSession();
+  if (session.state === "user") redirect(dashboardFor[session.user.role].href);
+
+  const query = await searchParams;
+  const notice =
+    mode === "login" && query.keluar === "1"
+      ? ({ tone: "success", text: "Anda sudah keluar dari Learnova." } as const)
+      : mode === "login" && query.sesi === "diperlukan"
+        ? ({ tone: "info", text: "Masuk dulu untuk membuka dashboard. Jika sesi Anda berakhir, silakan masuk lagi." } as const)
+        : null;
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(24rem,0.8fr)]">
@@ -84,12 +98,11 @@ export default async function AuthPage({ params }: PageProps<"/auth/[mode]">) {
           <h1 className="font-display text-[clamp(2rem,1.5rem+2vw,2.75rem)] leading-[1.1] font-medium tracking-[-0.015em] text-ink">{page.title}</h1>
           <p className="mt-3 text-ink-muted">{page.lede}</p>
 
-          <p className="mt-6 flex items-start gap-2 rounded-md border border-line bg-surface px-3.5 py-3 text-sm leading-6 text-ink-muted">
-            <Icon name="info" className="mt-0.5 size-4 shrink-0 text-primary-strong" />
-            <span>
-              <span className="font-semibold text-ink">Versi pratinjau.</span> Form ini memeriksa isian di browser, tetapi belum terhubung ke server.
-            </span>
-          </p>
+          {notice && (
+            <Notice tone={notice.tone} className="mt-6">
+              {notice.text}
+            </Notice>
+          )}
 
           <div className="mt-8">
             <AuthForm mode={mode} />

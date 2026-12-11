@@ -29,13 +29,13 @@ export default function Home() {
               <ButtonLink href="#kursus" size="lg">
                 Jelajahi kursus <Icon name="arrow" className="size-4" />
               </ButtonLink>
-              <ButtonLink href="/dashboard/student" variant="secondary" size="lg">
-                Lihat dashboard demo
+              <ButtonLink href="/auth/register" variant="secondary" size="lg">
+                Buat akun siswa
               </ButtonLink>
             </div>
             <p className="mt-8 flex max-w-xl items-start gap-2 text-sm leading-6 text-ink-subtle">
               <Icon name="info" className="mt-0.5 size-4 shrink-0" />
-              <span>Versi pratinjau: akun dan pembayaran belum aktif, dan semua kursus di halaman ini adalah contoh.</span>
+              <span>Versi pratinjau: pembayaran belum aktif, dan semua kursus di halaman ini adalah contoh.</span>
             </p>
           </div>
           <HeroPreview />

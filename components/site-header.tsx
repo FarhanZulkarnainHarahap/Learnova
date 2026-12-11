@@ -8,7 +8,6 @@ export const publicLinks = [
   { href: "/#kursus", label: "Kursus" },
   { href: "/#cara-belajar", label: "Cara belajar" },
   { href: "/#mengajar", label: "Mengajar" },
-  { href: "/dashboard/student", label: "Dashboard demo" },
 ] as const;
 
 export function Logo({ tone = "ink", compact = false }: { tone?: "ink" | "white"; compact?: boolean }) {

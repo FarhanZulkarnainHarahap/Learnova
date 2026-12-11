@@ -23,6 +23,7 @@ const paths = {
   layers: <path d="m12 3 9 5-9 5-9-5 9-5Zm-7 9 7 4 7-4m-14 5 7 4 7-4" />,
   list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   lock: <path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" />,
+  logout: <path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5m5-4 4-4-4-4m4 4H9" />,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   pen: <path d="m12 20 9-9-4-4-9 9-1 5 5-1ZM14 10l4 4M4 4h6" />,
   phone: <path d="M7 2h10v20H7zM11 18h2" />,

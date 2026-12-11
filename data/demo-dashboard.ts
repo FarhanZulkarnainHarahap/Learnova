@@ -5,12 +5,6 @@
  * PaymentStatus) so the UI can later be wired to real responses.
  */
 
-export const personas = {
-  student: { name: "Alya Fadhila", initials: "AF", role: "Siswa" },
-  lecture: { name: "Sarah Wijaya", initials: "SW", role: "Instruktur" },
-  admin: { name: "Admin demo", initials: "AD", role: "Admin" },
-} as const;
-
 /* ---------- Student ---------- */
 
 export type EnrollmentState = "berjalan" | "selesai";

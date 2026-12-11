@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { login, register } from "@/app/auth/actions";
+import { initialAuthState } from "@/lib/auth-state";
 import { validateAuth, type AuthErrors, type AuthField, type AuthMode } from "@/lib/auth-validation";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
@@ -13,49 +15,82 @@ const submitLabel: Record<AuthMode, string> = {
   "register-instructor": "Kirim pendaftaran instruktur",
 };
 
+const FIELD_ORDER: AuthField[] = ["name", "email", "password"];
+
 /**
- * Validates locally and never sends anything: the web app is not connected to
- * the Learnova API yet (token storage and CSRF are undecided, see SECURITY.md).
- * After a valid submit it says so plainly instead of pretending to succeed.
+ * Checks fields in the browser first (instant feedback, no request), then
+ * submits to a Server Action that validates again, calls the Learnova API and
+ * stores the session in an httpOnly cookie. Works without JavaScript too.
  */
 export function AuthForm({ mode }: { mode: AuthMode }) {
-  const [errors, setErrors] = useState<AuthErrors>({});
-  const [checked, setChecked] = useState(false);
+  const action = mode === "login" ? login : register.bind(null, mode);
+  const [state, formAction, pending] = useActionState(action, initialAuthState);
+  const [clientErrors, setClientErrors] = useState<AuthErrors | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLDivElement>(null);
   const isLogin = mode === "login";
 
+  const serverErrors = state.status === "error" ? state.fieldErrors ?? {} : {};
+  const errors = clientErrors ?? serverErrors;
+  const values = state.status === "error" ? state.values : undefined;
+
+  const focusFirstInvalid = (next: AuthErrors) => {
+    const first = FIELD_ORDER.find((field) => next[field]);
+    const target = { name: nameRef, email: emailRef, password: passwordRef };
+    if (first) target[first].current?.focus();
+    return Boolean(first);
+  };
+
+  // After the server answers: move focus to the first invalid field, or to the message.
+  useEffect(() => {
+    if (state.status === "idle") return;
+    if (state.status === "error" && state.fieldErrors && focusFirstInvalid(state.fieldErrors)) return;
+    messageRef.current?.focus();
+  }, [state]);
+
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
     const data = new FormData(event.currentTarget);
     const next = validateAuth(mode, {
       name: isLogin ? undefined : String(data.get("name") ?? ""),
       email: String(data.get("email") ?? ""),
       password: String(data.get("password") ?? ""),
     });
-    setErrors(next);
-    const order: AuthField[] = ["name", "email", "password"];
-    const first = order.find((field) => next[field]);
-    setChecked(!first);
-    const target = { name: nameRef, email: emailRef, password: passwordRef };
-    if (first) target[first].current?.focus();
+    if (focusFirstInvalid(next)) {
+      event.preventDefault();
+      setClientErrors(next);
+      return;
+    }
+    setClientErrors(null);
   };
 
   const clearError = (field: AuthField) => {
-    setChecked(false);
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+    if (errors[field]) setClientErrors({ ...errors, [field]: undefined });
   };
 
+  if (state.status === "pending-approval") {
+    return (
+      <div ref={messageRef} tabIndex={-1} className="outline-none">
+        <Notice tone="success" title="Pendaftaran instruktur terkirim">
+          Akun untuk <span className="font-semibold">{state.email}</span> sudah dibuat dan menunggu persetujuan admin. Anda belum bisa
+          masuk sampai akun disetujui.
+        </Notice>
+      </div>
+    );
+  }
+
   return (
-    <form method="post" noValidate onSubmit={onSubmit} className="space-y-5">
+    <form action={formAction} noValidate onSubmit={onSubmit} aria-busy={pending} className="space-y-5">
       {!isLogin && (
         <Field
+          key={`name-${values?.name ?? ""}`}
           id="nama"
           name="name"
           label="Nama lengkap"
           autoComplete="name"
+          defaultValue={values?.name}
           inputRef={nameRef}
           error={errors.name}
           hint="2–100 karakter, seperti yang ingin ditampilkan."
@@ -63,6 +98,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         />
       )}
       <Field
+        key={`email-${values?.email ?? ""}`}
         id="email"
         name="email"
         type="email"
@@ -71,6 +107,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         inputMode="email"
         spellCheck={false}
         placeholder="nama@email.com"
+        defaultValue={values?.email}
         inputRef={emailRef}
         error={errors.email}
         onChange={() => clearError("email")}
@@ -99,16 +136,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         }
       />
 
-      <Button type="submit" size="lg" className="w-full">
-        {submitLabel[mode]}
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending ? "Memproses…" : submitLabel[mode]}
       </Button>
 
-      <div id="status-formulir" aria-live="polite">
-        {checked && (
-          <Notice tone="info" title="Data sudah lengkap, tetapi tidak dikirim">
-            {isLogin
-              ? "Fitur masuk belum terhubung ke server di versi pratinjau ini. Tidak ada data yang dikirim atau disimpan."
-              : "Pendaftaran belum terhubung ke server di versi pratinjau ini. Tidak ada akun yang dibuat dan tidak ada data yang dikirim."}
+      <div ref={messageRef} tabIndex={-1} id="status-formulir" aria-live="polite" className="outline-none">
+        {state.status === "error" && state.message && (
+          <Notice tone="danger" title={isLogin ? "Belum bisa masuk" : "Pendaftaran belum berhasil"}>
+            {state.message}
           </Notice>
         )}
       </div>

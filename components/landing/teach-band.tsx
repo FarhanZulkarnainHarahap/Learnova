@@ -22,9 +22,6 @@ export function TeachBand() {
             <ButtonLink href="/auth/register-instructor" variant="on-night" size="lg">
               Daftar sebagai instruktur <Icon name="arrow" className="size-4" />
             </ButtonLink>
-            <ButtonLink href="/dashboard/lecture" variant="ghost" size="lg" className="text-night-ink-muted hover:bg-night-raised hover:text-white">
-              Lihat studio demo
-            </ButtonLink>
           </div>
         </div>
         <ol className="space-y-8">

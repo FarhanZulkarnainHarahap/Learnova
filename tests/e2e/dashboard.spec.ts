@@ -1,6 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "../support/stub";
 
-const dashboards = ["/dashboard/student", "/dashboard/lecture", "/dashboard/admin"];
+const dashboards = [
+  ["/dashboard/student", "student"],
+  ["/dashboard/lecture", "instructor"],
+  ["/dashboard/admin", "admin"],
+] as const;
+type Account = (typeof dashboards)[number][1];
+
+/** Opens a dashboard signed in as the account that owns it (cookie set directly; login itself is tested in auth.spec). */
+async function openAs(page: Page, account: Account, path: string) {
+  await signIn(page.context(), test.info().project.use.baseURL, account);
+  await page.goto(path);
+}
 
 /** Click the visible segment label (as a pointer user would), then confirm the radio is checked. */
 async function chooseSegment(page: Page, name: RegExp, scope = "main") {
@@ -9,10 +21,10 @@ async function chooseSegment(page: Page, name: RegExp, scope = "main") {
 }
 
 test.describe("dashboards", () => {
-  for (const path of dashboards) {
+  for (const [path, account] of dashboards) {
     test(`${path} is labelled as demo, noindex, and has no horizontal overflow at 375px`, async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 800 });
-      await page.goto(path);
+      await openAs(page, account, path);
       await expect(page.getByText("Data demo").first()).toBeVisible();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -21,7 +33,7 @@ test.describe("dashboards", () => {
   }
 
   test("student course filter shows only completed courses", async ({ page }) => {
-    await page.goto("/dashboard/student");
+    await openAs(page, "student", "/dashboard/student");
     await chooseSegment(page, /^Selesai/);
     const rows = page.locator("[data-enrollment]");
     await expect(rows).toHaveCount(2);
@@ -31,7 +43,7 @@ test.describe("dashboards", () => {
   });
 
   test("continue button is unavailable with a visible reason", async ({ page }) => {
-    await page.goto("/dashboard/student");
+    await openAs(page, "student", "/dashboard/student");
     const button = page.getByRole("button", { name: "Lanjutkan pelajaran" });
     await expect(button).toBeDisabled();
     await expect(button).toHaveAccessibleDescription(/Pemutar pelajaran belum tersedia/);
@@ -39,7 +51,7 @@ test.describe("dashboards", () => {
 
   test("instructor status filter and search narrow the table", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/dashboard/lecture");
+    await openAs(page, "instructor", "/dashboard/lecture");
     await chooseSegment(page, /^Draf/);
     const rows = page.locator("table tbody tr");
     await expect(rows).toHaveCount(2);
@@ -52,7 +64,7 @@ test.describe("dashboards", () => {
 
   test("admin review tabs follow the ARIA keyboard pattern", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/dashboard/admin");
+    await openAs(page, "admin", "/dashboard/admin");
     const instructorTab = page.getByRole("tab", { name: /Instruktur/ });
     const courseTab = page.getByRole("tab", { name: /Kursus/ });
     await expect(instructorTab).toHaveAttribute("aria-selected", "true");
@@ -67,7 +79,7 @@ test.describe("dashboards", () => {
 
   test("admin payment filter shows failed payments only", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/dashboard/admin");
+    await openAs(page, "admin", "/dashboard/admin");
     await chooseSegment(page, /^Gagal/, "#pembayaran");
     const rows = page.locator("#pembayaran table tbody tr");
     await expect(rows).toHaveCount(1);
@@ -76,7 +88,7 @@ test.describe("dashboards", () => {
 
   test("mobile dashboard drawer closes on Escape and after following a section link", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/dashboard/admin");
+    await openAs(page, "admin", "/dashboard/admin");
     const trigger = page.getByRole("button", { name: "Buka navigasi dashboard" });
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: "Konsol admin" });
@@ -93,7 +105,7 @@ test.describe("dashboards", () => {
 
   test("tables become stacked lists on small screens", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/dashboard/lecture");
+    await openAs(page, "instructor", "/dashboard/lecture");
     await expect(page.locator("#kursus table")).toBeHidden();
     await expect(page.getByRole("list", { name: /Daftar kursus instruktur/ })).toBeVisible();
   });
@@ -105,7 +117,11 @@ test("pages render without console errors or hydration warnings", async ({ page 
     if (message.type() === "error" || /hydrat/i.test(message.text())) problems.push(message.text());
   });
   page.on("pageerror", (error) => problems.push(error.message));
-  for (const path of ["/", "/auth/login", "/auth/register", "/auth/register-instructor", ...dashboards]) {
+  for (const path of ["/", "/auth/login", "/auth/register", "/auth/register-instructor"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+  }
+  for (const [path, account] of dashboards) {
+    await signIn(page.context(), test.info().project.use.baseURL, account);
     await page.goto(path, { waitUntil: "networkidle" });
   }
   expect(problems).toEqual([]);

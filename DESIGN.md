@@ -102,7 +102,7 @@ Shadows always have an offset and soft blur. No coloured halos and no one-sided 
 logo · Kursus (`/#kursus`) · Cara belajar (`/#cara-belajar`) · Mengajar (`/#mengajar`) · currency select · Masuk · **Buat akun** (primary).
 Below 768px: logo, **Buat akun**, and a menu button (`aria-expanded`, `aria-controls`) that opens the navigation drawer.
 
-**Dashboard shell**: sidebar on ≥ 1024px (`surface-sunken`), drawer below. The sidebar lists only the sections that exist on the current page (anchor links), a "Lihat demo sebagai" switcher linking the three demo dashboards, and "Kembali ke beranda". Features that do not exist are not in navigation; they appear once in an "Sedang disiapkan" note. The top bar shows the page title, the `Data demo` badge and the demo persona.
+**Dashboard shell**: sidebar on ≥ 1024px (`surface-sunken`), drawer below. The sidebar lists only the sections that exist on the current page (anchor links), "Kembali ke beranda" and "Keluar" (a POST form to the logout Server Action). Each user sees only their own role's dashboard, so there is no role switcher. Features that do not exist are not in navigation; they appear once in an "Sedang disiapkan" note. The top bar shows the page title, the `Data demo` badge (content is still demo) and the signed-in user's name, role and email.
 
 **Drawer** (shared `Drawer` component, used by both): native `<dialog>` opened with `showModal()`, so focus is trapped and the rest of the page is inert. Escape and the backdrop close it, focus returns to the trigger, and the first link receives focus on open. Slides in from the leading edge.
 
@@ -131,7 +131,9 @@ All components live in `components/ui/` unless noted. Server Components by defau
 | Loading | Not used yet (no network data). When API integration lands, use skeleton rows with the final row height, never a centred spinner. |
 | Disabled / unavailable | Muted control plus a visible reason. Never a silent dead button. |
 | Error (form) | Field text in `danger` under the input, `aria-invalid`, focus moves to the first invalid field on submit. |
-| Not connected | Auth forms validate locally, then show an info Notice: nothing was sent. No success screen, no redirect. |
+| Submitting | Auth forms validate locally first (no request when invalid), then the submit button is disabled with "Memproses…" and the form is `aria-busy`. |
+| Server answer | API errors appear as a `danger` Notice under the button (focus moves to it) or, for a taken email, on the email field. The email and name are kept; the password is cleared. Instructor sign-up ends on a `success` Notice saying the account waits for admin approval. Success for login and student sign-up is the redirect to the dashboard. |
+| Unavailable | If the API cannot be reached, dashboards show an error page with "Coba lagi" instead of any content. |
 | Success | Only for things that truly happened locally (e.g. preference saved). |
 | Demo data | `Data demo` badge (warning tone) at the top of every surface that shows sample data, plus a sentence explaining it. |
 

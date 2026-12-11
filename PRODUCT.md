@@ -36,7 +36,7 @@ Professional, practical skill courses (development, design, data, business, mark
 - Backend (Express + Prisma + PostgreSQL) provides: register (STUDENT or INSTRUCTOR; name 2–100 chars, email, password 8–72 UTF-8 bytes), login, forgot-password request, `/auth/me`, public course list/detail, scoped lesson access, instructor course creation, student checkout and a verified Midtrans webhook.
 - Instructor registrations are created with status PENDING and cannot log in until an admin approves them.
 - Payment is charged in IDR only, in whole rupiah, priced by the server. Other currencies may only be shown as indicative estimates.
-- **The frontend is not yet connected to the backend.** Token storage and CSRF strategy are undecided (`SECURITY.md`), so the web forms must not pretend to authenticate. Dashboards render public demo data only and must never contain private records.
+- **Authentication is connected; data is not.** Login, registration and logout go through Server Actions, with the API token in an httpOnly cookie (`SECURITY.md`). Dashboards require the matching role, but their content is still labelled demo data and must never contain private records until real endpoints exist.
 - Not available yet: course editing, uploads, quizzes, certificates, reviews, coupons, notifications, analytics, refund initiation, logout/refresh/email verification UI. Do not present them as working.
 
 ## Brand Commitments

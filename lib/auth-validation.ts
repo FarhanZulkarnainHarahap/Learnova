@@ -1,7 +1,7 @@
 /**
- * Client-side checks that mirror the API's Zod schemas in
+ * Checks that mirror the API's Zod schemas in
  * Learnova-Api src/controllers/auth.controller.ts. They only help the user
- * before submit; the API remains the authority.
+ * before submit and run again in the Server Action; the API remains the authority.
  */
 export type AuthMode = "login" | "register" | "register-instructor";
 export type AuthField = "name" | "email" | "password";

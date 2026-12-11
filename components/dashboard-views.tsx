@@ -12,7 +12,7 @@ import { AdminPayments } from "./dashboard/admin-payments";
 import { AdminUsers } from "./dashboard/admin-users";
 import { LectureCourses } from "./dashboard/lecture-courses";
 import { StudentCourses } from "./dashboard/student-courses";
-import { DashboardHeading, DashboardShell } from "./dashboard-shell";
+import { DashboardHeading, DashboardShell, firstName, type ShellUser } from "./dashboard-shell";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { DataTable } from "./ui/data-table";
@@ -24,7 +24,7 @@ import { Icon } from "./ui-icon";
 
 function DemoIntro({ children }: { children: React.ReactNode }) {
   return (
-    <Notice tone="warning" title="Dashboard demo" className="mb-8">
+    <Notice tone="warning" title="Isi dashboard masih contoh" className="mb-8">
       {children}
     </Notice>
   );
@@ -41,16 +41,16 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 /* ---------------- Student ---------------- */
 
-export function StudentDashboardPage() {
+export function StudentDashboardPage({ user }: { user: ShellUser }) {
   const current = enrollments.find((item) => item.state === "berjalan");
   const active = enrollments.filter((item) => item.state === "berjalan").length;
   const hours = Math.floor(studentSummary.minutesThisWeek / 60);
   const minutes = studentSummary.minutesThisWeek % 60;
 
   return (
-    <DashboardShell role="student">
-      <DemoIntro>Semua kursus, progres, dan nama di halaman ini adalah contoh. Halaman ini publik dan tidak memuat data akun siapa pun.</DemoIntro>
-      <DashboardHeading title="Halo, Alya">
+    <DashboardShell role="student" user={user}>
+      <DemoIntro>Anda masuk sebagai {user.name}. Kursus dan progres di bawah masih contoh, karena API belum menyediakan data pendaftaran kursus dan progres.</DemoIntro>
+      <DashboardHeading title={`Halo, ${firstName(user.name)}`}>
         <p>
           Ada {active} kursus yang sedang berjalan. Mulai dari pelajaran berikutnya di bawah ini.
         </p>
@@ -117,13 +117,13 @@ export function StudentDashboardPage() {
 
 /* ---------------- Instructor ---------------- */
 
-export function LectureDashboardPage() {
+export function LectureDashboardPage({ user }: { user: ShellUser }) {
   const count = (status: string) => instructorCourses.filter((course) => course.status === status).length;
   const students = instructorCourses.reduce((sum, course) => sum + (course.students ?? 0), 0);
 
   return (
-    <DashboardShell role="lecture">
-      <DemoIntro>Kursus, jumlah siswa, dan tanggal di halaman ini adalah contoh. Mengedit kursus belum tersedia di API.</DemoIntro>
+    <DashboardShell role="lecture" user={user}>
+      <DemoIntro>Anda masuk sebagai {user.name}. Kursus, jumlah siswa, dan tanggal di bawah masih contoh; mengelola kursus belum tersedia di API.</DemoIntro>
       <DashboardHeading
         title="Studio instruktur"
         action={
@@ -171,7 +171,7 @@ export function LectureDashboardPage() {
 
 /* ---------------- Admin ---------------- */
 
-export function AdminDashboardPage() {
+export function AdminDashboardPage({ user }: { user: ShellUser }) {
   const pendingPayments = payments.filter((payment) => payment.status === "PENDING").length;
   const actions = [
     { count: pendingInstructors.length, text: "instruktur menunggu persetujuan", href: "#tinjauan", icon: "users" as const },
@@ -180,8 +180,8 @@ export function AdminDashboardPage() {
   ];
 
   return (
-    <DashboardShell role="admin">
-      <DemoIntro>Nama, email, dan transaksi di halaman ini fiktif. Aksi moderasi dan rekonsiliasi belum terhubung ke API.</DemoIntro>
+    <DashboardShell role="admin" user={user}>
+      <DemoIntro>Anda masuk sebagai admin {user.name}. Nama, email, dan transaksi di bawah fiktif; API belum menyediakan data admin maupun aksi moderasi.</DemoIntro>
       <DashboardHeading title="Konsol admin">
         <p>Antrean yang menunggu keputusan ada di atas; data transaksi dan pengguna di bawahnya.</p>
       </DashboardHeading>
