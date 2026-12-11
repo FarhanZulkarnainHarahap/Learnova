@@ -1,145 +1,129 @@
+import type { IconName } from "@/components/ui-icon";
+
+/**
+ * DEMO CONTENT. Six sample courses used by the public preview. They are not
+ * records from the Learnova API and must stay labelled as demo wherever shown.
+ * Prices are whole rupiah, matching the API's pricing unit.
+ */
+export type CourseCategory = "Pengembangan" | "Desain" | "Data" | "Bisnis" | "Pemasaran";
+export type CourseLevel = "Pemula" | "Menengah" | "Lanjutan";
+
 export type Course = {
   slug: string;
   title: string;
   instructor: string;
-  role: string;
-  category: string;
-  level: string;
+  category: CourseCategory;
+  level: CourseLevel;
+  modules: number;
   lessons: number;
-  duration: string;
-  rating: string;
-  students: string;
-  price: string;
-  oldPrice?: string;
-  badge?: string;
-  accent: string;
-  icon: string;
-  description: string;
+  durationMinutes: number;
+  priceIdr: number;
+  icon: IconName;
+  summary: string;
 };
 
-export const categories = [
-  "All Courses",
-  "Development",
-  "UI/UX Design",
-  "Business",
-  "Data Science",
-  "Marketing",
-];
+export const categories: CourseCategory[] = ["Pengembangan", "Desain", "Data", "Bisnis", "Pemasaran"];
 
 export const courses: Course[] = [
   {
-    slug: "complete-web-development-bootcamp",
-    title: "The Complete Web Development Bootcamp",
+    slug: "pengembangan-web-modern",
+    title: "Pengembangan Web Modern dengan React dan Next.js",
     instructor: "Sarah Wijaya",
-    role: "Senior Web Developer",
-    category: "Development",
-    level: "Beginner",
+    category: "Pengembangan",
+    level: "Pemula",
+    modules: 8,
     lessons: 42,
-    duration: "18h 24m",
-    rating: "4.9",
-    students: "12.4k",
-    price: "Rp 299K",
-    oldPrice: "Rp 599K",
-    badge: "Bestseller",
-    accent: "from-blue-600 via-indigo-500 to-cyan-400",
+    durationMinutes: 1104,
+    priceIdr: 299000,
     icon: "code",
-    description:
-      "Build modern, responsive web applications from scratch with HTML, CSS, JavaScript, React, and Next.js.",
+    summary: "Dari HTML dan CSS sampai aplikasi Next.js yang terhubung ke API, dikerjakan per proyek kecil.",
   },
   {
-    slug: "ui-ux-design-masterclass",
-    title: "UI/UX Design Masterclass: From Zero to Hero",
+    slug: "desain-ui-ux-praktis",
+    title: "Desain UI/UX Praktis: Riset sampai Prototipe",
     instructor: "Kevin Hartono",
-    role: "Product Designer",
-    category: "UI/UX Design",
-    level: "Intermediate",
+    category: "Desain",
+    level: "Menengah",
+    modules: 7,
     lessons: 36,
-    duration: "14h 18m",
-    rating: "4.8",
-    students: "8.2k",
-    price: "Rp 249K",
-    oldPrice: "Rp 499K",
-    badge: "Popular",
-    accent: "from-violet-600 via-purple-500 to-fuchsia-400",
+    durationMinutes: 858,
+    priceIdr: 249000,
     icon: "pen",
-    description:
-      "Learn a practical design process, create delightful interfaces, and develop a portfolio that stands out.",
+    summary: "Proses desain yang bisa diulang: wawancara pengguna, alur, wireframe, dan uji prototipe.",
   },
   {
-    slug: "digital-marketing-strategy",
-    title: "Digital Marketing Strategy for Modern Business",
+    slug: "strategi-pemasaran-digital",
+    title: "Strategi Pemasaran Digital untuk Bisnis Kecil",
     instructor: "Nadia Putri",
-    role: "Growth Strategist",
-    category: "Marketing",
-    level: "Beginner",
+    category: "Pemasaran",
+    level: "Pemula",
+    modules: 6,
     lessons: 28,
-    duration: "10h 46m",
-    rating: "4.9",
-    students: "6.8k",
-    price: "Rp 199K",
-    oldPrice: "Rp 399K",
-    accent: "from-amber-500 via-orange-500 to-rose-400",
+    durationMinutes: 646,
+    priceIdr: 199000,
     icon: "chart",
-    description:
-      "Create a measurable growth strategy and turn campaign insights into meaningful business results.",
+    summary: "Menyusun tujuan kampanye, memilih kanal, dan membaca metrik tanpa tersesat di angka.",
   },
   {
-    slug: "data-science-python",
-    title: "Data Science with Python: Real World Projects",
+    slug: "analisis-data-python",
+    title: "Analisis Data dengan Python lewat Proyek Nyata",
     instructor: "Rizky Ananda",
-    role: "Data Scientist",
-    category: "Data Science",
-    level: "Intermediate",
+    category: "Data",
+    level: "Menengah",
+    modules: 9,
     lessons: 48,
-    duration: "21h 12m",
-    rating: "4.7",
-    students: "5.6k",
-    price: "Rp 349K",
-    oldPrice: "Rp 649K",
-    badge: "New",
-    accent: "from-teal-600 via-emerald-500 to-lime-400",
+    durationMinutes: 1272,
+    priceIdr: 349000,
     icon: "database",
-    description:
-      "Analyze data confidently with Python, practical notebooks, and projects inspired by real product teams.",
+    summary: "Membersihkan, menjelajahi, dan memvisualisasikan data dengan pandas dan notebook.",
   },
   {
-    slug: "product-management-fundamentals",
-    title: "Product Management Fundamentals",
+    slug: "dasar-manajemen-produk",
+    title: "Dasar Manajemen Produk",
     instructor: "Maya Santoso",
-    role: "Product Lead",
-    category: "Business",
-    level: "Beginner",
+    category: "Bisnis",
+    level: "Pemula",
+    modules: 6,
     lessons: 32,
-    duration: "12h 35m",
-    rating: "4.8",
-    students: "4.9k",
-    price: "Rp 229K",
-    accent: "from-sky-600 via-blue-500 to-indigo-400",
+    durationMinutes: 755,
+    priceIdr: 229000,
     icon: "briefcase",
-    description:
-      "Understand product thinking, roadmap planning, and user research through hands-on case studies.",
+    summary: "Memahami masalah pengguna, menyusun prioritas, dan menulis roadmap yang bisa dipertanggungjawabkan.",
   },
   {
-    slug: "mobile-app-development",
-    title: "Mobile App Development with React Native",
+    slug: "aplikasi-mobile-react-native",
+    title: "Aplikasi Mobile dengan React Native",
     instructor: "Dimas Pratama",
-    role: "Mobile Engineer",
-    category: "Development",
-    level: "Advanced",
+    category: "Pengembangan",
+    level: "Lanjutan",
+    modules: 8,
     lessons: 40,
-    duration: "17h 40m",
-    rating: "4.7",
-    students: "3.7k",
-    price: "Rp 329K",
-    accent: "from-slate-700 via-blue-600 to-cyan-400",
+    durationMinutes: 1060,
+    priceIdr: 329000,
     icon: "phone",
-    description:
-      "Ship polished mobile experiences with React Native, navigation, local storage, and API integration.",
+    summary: "Navigasi, penyimpanan lokal, dan integrasi API untuk aplikasi Android dan iOS.",
   },
 ];
 
-export const featuredCourses = courses.slice(0, 4);
+export function formatDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} j ${rest} m` : `${hours} jam`;
+}
 
 export function getCourse(slug: string) {
   return courses.find((course) => course.slug === slug);
+}
+
+/** Case-insensitive match on title, instructor, category and summary. */
+export function filterCourses(list: Course[], query: string, category: CourseCategory | "Semua") {
+  const needle = query.trim().toLocaleLowerCase("id-ID");
+  return list.filter((course) => {
+    if (category !== "Semua" && course.category !== category) return false;
+    if (!needle) return true;
+    return [course.title, course.instructor, course.category, course.summary]
+      .join(" ")
+      .toLocaleLowerCase("id-ID")
+      .includes(needle);
+  });
 }

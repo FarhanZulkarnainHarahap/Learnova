@@ -1,56 +1,253 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+/*
+ * Learnova design tokens. Source of truth: DESIGN.md.
+ * Components use the semantic names (bg-surface, text-ink-muted, border-line),
+ * never raw hex values.
+ */
+@theme {
+  --color-paper: #f6f8fc;
+  --color-desk: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #eef1f5;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #5b6779;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-control: #7e8ba0;
+  --color-primary: #2563eb;
+  --color-primary-strong: #1d4ed8;
+  --color-primary-soft: #eaf1ff;
+  --color-primary-ink: #1e3a8a;
+  --color-accent: #0891b2;
+  --color-accent-ink: #0e7490;
+  --color-night: #0f172a;
+  --color-night-raised: #1e293b;
+  --color-night-line: #334155;
+  --color-night-ink-muted: #cbd5e1;
+  --color-success: #047857;
+  --color-success-soft: #e7f7f0;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef5e6;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fdeded;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-raised: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-float: 0 12px 32px -12px rgb(15 23 42 / 0.22), 0 2px 6px rgb(15 23 42 / 0.06);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --container-prose-learn: 40rem;
+  --container-page: 76rem;
+  --container-dash: 80rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
-* {
-  box-sizing: border-box;
+:root {
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-panel: 280ms;
+  color-scheme: light;
 }
 
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
 }
 
-button,
+::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+
+input,
+textarea {
+  caret-color: var(--color-primary);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 a {
+  text-underline-offset: 0.2em;
+}
+
+/* One focus treatment everywhere; visible only for keyboard focus. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.on-night :where(a, button, input, select, [tabindex]):focus-visible {
+  outline-color: #7dd3fc;
+}
+
+button:not(:disabled),
+[role="button"],
+summary,
+label[for],
+select {
   cursor: pointer;
 }
 
-.section-label {
-  color: #2563eb;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-.section-title {
-  color: #0f172a;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  font-weight: 900;
-  letter-spacing: -0.045em;
-  line-height: 1.15;
-  margin-top: 0.75rem;
+@utility press {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+
+  &:active:not([aria-disabled="true"]):not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
-.section-copy {
-  color: #64748b;
-  font-size: 0.9rem;
-  line-height: 1.8;
-  margin-top: 0.8rem;
-  max-width: 34rem;
+/* Drawer (native <dialog>). CSS owns this motion; GSAP never touches it. */
+dialog.drawer {
+  margin: 0;
+  max-height: none;
+  height: 100dvh;
+  width: min(20rem, 86vw);
+  max-width: none;
+  border: 0;
+  padding: 0;
+  transform: translateX(-100%);
+  transition:
+    transform 200ms var(--ease-drawer),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+dialog.drawer[open] {
+  transform: translateX(0);
+  transition-duration: var(--dur-panel);
+}
+
+@starting-style {
+  dialog.drawer[open] {
+    transform: translateX(-100%);
+  }
+}
+
+/* The page behind an open modal drawer does not scroll. */
+html:has(dialog.drawer[open]) {
+  overflow: hidden;
+}
+
+dialog.drawer::backdrop {
+  background: rgb(15 23 42 / 0);
+  transition:
+    background-color 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+dialog.drawer[open]::backdrop {
+  background: rgb(15 23 42 / 0.45);
+}
+
+@starting-style {
+  dialog.drawer[open]::backdrop {
+    background: rgb(15 23 42 / 0);
+  }
+}
+
+/*
+ * Hero headline and preview: hidden only while their entrance is pending, and at
+ * most 1.2s. If scripts never run, the fail-safe animation reveals it.
+ */
+@keyframes reveal-failsafe {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+[data-motion-pending] {
+  animation: reveal-failsafe 0s linear 1.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-pending] {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .press:active {
+    transform: none !important;
+  }
+
+  /* No slide: the panel fades in place; the backdrop keeps its colour fade. */
+  dialog.drawer,
+  dialog.drawer[open] {
+    transform: none;
+    transition:
+      opacity 150ms ease,
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete;
+  }
+
+  dialog.drawer {
+    opacity: 0;
+  }
+
+  dialog.drawer[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.drawer[open] {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Anchored sections land below the sticky header. */
+[id] {
+  scroll-margin-top: 5.5rem;
 }

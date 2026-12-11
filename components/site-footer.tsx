@@ -1,32 +1,63 @@
 import Link from "next/link";
 import { Logo } from "./site-header";
 
-const links = {
-  Platform: ["Browse Courses", "Learning Paths", "Certificates", "For Business"],
-  Company: ["About Us", "Our Instructors", "Careers", "Contact"],
-  Support: ["Help Center", "FAQ", "Privacy Policy", "Terms"],
-};
+const groups = [
+  {
+    title: "Belajar",
+    links: [
+      { href: "/#kursus", label: "Kursus" },
+      { href: "/#cara-belajar", label: "Cara belajar" },
+      { href: "/auth/register", label: "Buat akun siswa" },
+      { href: "/auth/login", label: "Masuk" },
+    ],
+  },
+  {
+    title: "Mengajar",
+    links: [
+      { href: "/#mengajar", label: "Mengajar di Learnova" },
+      { href: "/auth/register-instructor", label: "Daftar sebagai instruktur" },
+    ],
+  },
+  {
+    title: "Dashboard demo",
+    links: [
+      { href: "/dashboard/student", label: "Siswa" },
+      { href: "/dashboard/lecture", label: "Instruktur" },
+      { href: "/dashboard/admin", label: "Admin" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-slate-950 text-slate-400">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-8">
+    <footer className="on-night bg-night text-night-ink-muted">
+      <div className="mx-auto grid max-w-page gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.3fr_repeat(3,1fr)]">
         <div>
-          <Logo inverse />
-          <p className="mt-5 max-w-xs text-sm leading-7">
-            Build skills that matter with expert-led courses and a learning experience designed for momentum.
+          <Logo tone="white" />
+          <p className="mt-4 max-w-xs text-sm leading-6">
+            Pratinjau platform kursus online. Data kursus dan dashboard di situs ini adalah contoh.
           </p>
         </div>
-        {Object.entries(links).map(([title, items]) => (
-          <div key={title}>
-            <h3 className="mb-4 text-sm font-bold text-white">{title}</h3>
-            <div className="space-y-3 text-sm">
-              {items.map((item) => <Link href="#" key={item} className="block transition hover:text-white">{item}</Link>)}
-            </div>
-          </div>
+        {groups.map((group) => (
+          <nav key={group.title} aria-label={group.title}>
+            <h2 className="text-sm font-bold text-white">{group.title}</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="rounded-sm hover:text-white hover:underline">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         ))}
       </div>
-      <div className="border-t border-slate-800 py-5 text-center text-xs">© 2026 Learnova. Learn without limits.</div>
+      <div className="border-t border-night-line">
+        <p className="mx-auto max-w-page px-5 py-5 text-[0.8125rem] sm:px-8">
+          © 2026 Learnova. Kebijakan privasi dan syarat layanan sedang disiapkan dan belum tersedia di pratinjau ini.
+        </p>
+      </div>
     </footer>
   );
 }

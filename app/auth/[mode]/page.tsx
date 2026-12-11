@@ -1,91 +1,132 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Icon } from "@/components/ui-icon";
+import { notFound } from "next/navigation";
+import { AuthForm } from "@/components/auth/auth-form";
 import { Logo } from "@/components/site-header";
+import { Icon } from "@/components/ui-icon";
+import { AUTH_MODES, isAuthMode, type AuthMode } from "@/lib/auth-validation";
 
-const content = {
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return AUTH_MODES.map((mode) => ({ mode }));
+}
+
+const copy: Record<
+  AuthMode,
+  { metaTitle: string; title: string; lede: string; switchText: string; switchLink: string; switchHref: string; asideTitle: string; aside: { title: string; body: string }[] }
+> = {
   login: {
-    title: "Welcome back",
-    description: "Continue building skills that take you further.",
-    button: "Log in to Learnova",
-    foot: "New to Learnova?",
-    footLink: "Create an account",
-    href: "/auth/register",
+    metaTitle: "Masuk",
+    title: "Masuk ke Learnova",
+    lede: "Lanjutkan kursus yang sedang Anda ikuti.",
+    switchText: "Belum punya akun?",
+    switchLink: "Buat akun siswa",
+    switchHref: "/auth/register",
+    asideTitle: "Setelah masuk",
+    aside: [
+      { title: "Lanjutkan pelajaran", body: "Dashboard siswa menampilkan kursus yang sedang berjalan dan pelajaran berikutnya." },
+      { title: "Akses sesuai peran", body: "Siswa, instruktur, dan admin masing-masing punya dashboard sendiri. Hak akses diperiksa oleh server." },
+      { title: "Akun instruktur", body: "Akun instruktur baru bisa masuk setelah disetujui admin." },
+    ],
   },
   register: {
-    title: "Start learning today",
-    description: "Create your account and unlock your potential.",
-    button: "Create free account",
-    foot: "Already have an account?",
-    footLink: "Log in",
-    href: "/auth/login",
+    metaTitle: "Buat akun siswa",
+    title: "Buat akun siswa",
+    lede: "Akun siswa tidak dipungut biaya. Anda membayar per kursus, dalam Rupiah.",
+    switchText: "Sudah punya akun?",
+    switchLink: "Masuk",
+    switchHref: "/auth/login",
+    asideTitle: "Yang Anda dapat",
+    aside: [
+      { title: "Pelajaran pratinjau", body: "Instruktur bisa menandai pelajaran yang boleh dibuka sebelum membeli. Pemutarnya belum tersedia di versi ini." },
+      { title: "Progres per modul", body: "Kursus dipecah menjadi modul dan pelajaran pendek, dengan progres yang tercatat." },
+      { title: "Harga yang jelas", body: "Harga ditetapkan server dan ditagih dalam Rupiah. Mata uang lain hanya perkiraan." },
+    ],
+  },
+  "register-instructor": {
+    metaTitle: "Daftar sebagai instruktur",
+    title: "Daftar sebagai instruktur",
+    lede: "Ajukan akun instruktur. Admin meninjau setiap pendaftaran sebelum akun bisa dipakai.",
+    switchText: "Ingin belajar saja?",
+    switchLink: "Buat akun siswa",
+    switchHref: "/auth/register",
+    asideTitle: "Proses pendaftaran",
+    aside: [
+      { title: "1. Kirim pendaftaran", body: "Akun dibuat dengan status menunggu persetujuan." },
+      { title: "2. Tinjauan admin", body: "Selama menunggu, akun belum bisa dipakai untuk masuk." },
+      { title: "3. Mulai menyusun kursus", body: "Setelah disetujui, buat kursus dan ajukan untuk ditinjau sebelum terbit." },
+    ],
   },
 };
 
-export default async function AuthPage({ params }: { params: Promise<{ mode: string }> }) {
+export async function generateMetadata({ params }: PageProps<"/auth/[mode]">): Promise<Metadata> {
   const { mode } = await params;
-  const isInstructor = mode === "register-instructor";
-  const isRegister = mode === "register" || isInstructor;
-  const page = content[isRegister ? "register" : "login"];
+  return isAuthMode(mode) ? { title: copy[mode].metaTitle } : {};
+}
+
+export default async function AuthPage({ params }: PageProps<"/auth/[mode]">) {
+  const { mode } = await params;
+  if (!isAuthMode(mode)) notFound();
+  const page = copy[mode];
 
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-[.95fr_1.05fr]">
-      <section className="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:block">
-        <div className="absolute -left-20 top-24 size-72 rounded-full bg-blue-600/25 blur-3xl" />
-        <div className="absolute -bottom-20 right-0 size-72 rounded-full bg-violet-500/20 blur-3xl" />
-        <div className="relative flex h-full flex-col">
-          <Logo inverse />
-          <div className="my-auto max-w-lg">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-400">Learn without limits</p>
-            <h1 className="mt-5 text-5xl font-black leading-tight tracking-[-0.06em]">Your next skill is closer than you think.</h1>
-            <p className="mt-6 text-sm leading-7 text-slate-400">Join a learning community that turns curiosity into momentum, one practical lesson at a time.</p>
-            <div className="mt-10 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 backdrop-blur">
-              <div className="flex items-center gap-1 text-amber-400">{Array.from({ length: 5 }).map((_, index) => <Icon name="star" className="size-4 fill-current" key={index} />)}</div>
-              <p className="mt-4 text-sm leading-7 text-slate-300">&ldquo;Learnova gave me a clear path to turn my interest in design into a portfolio I am proud to share.&rdquo;</p>
-              <p className="mt-4 text-xs font-bold text-white">— Alya, Product Designer</p>
-            </div>
-          </div>
-          <p className="text-xs text-slate-600">© 2026 Learnova</p>
+    <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(24rem,0.8fr)]">
+      <div className="flex flex-col px-5 py-6 sm:px-10">
+        <div className="flex items-center justify-between gap-4">
+          <Logo />
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-semibold text-ink-muted hover:text-ink">
+            <Icon name="arrow-left" className="size-4" /> Beranda
+          </Link>
         </div>
-      </section>
 
-      <section className="flex items-center justify-center px-5 py-10 sm:px-10">
-        <div className="w-full max-w-md">
-          <div className="mb-10 lg:hidden"><Logo /></div>
-          <Link href="/" className="mb-8 inline-flex items-center gap-2 text-xs font-bold text-slate-500 transition hover:text-blue-600">← Back to home</Link>
-          <h2 className="text-3xl font-black tracking-[-0.05em] text-slate-900">{isInstructor ? "Teach on Learnova" : page.title}</h2>
-          <p className="mt-3 text-sm text-slate-500">{isInstructor ? "Apply as an instructor and share your expertise." : page.description}</p>
-          <form className="mt-8 space-y-4">
-            {isRegister && (
-              <label className="block text-xs font-bold text-slate-700">
-                Full name
-                <input className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3.5 text-sm font-medium outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" placeholder="Your full name" />
-              </label>
-            )}
-            <label className="block text-xs font-bold text-slate-700">
-              Email address
-              <input type="email" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3.5 text-sm font-medium outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" placeholder="name@email.com" />
-            </label>
-            {isInstructor && (
-              <label className="block text-xs font-bold text-slate-700">
-                Primary expertise
-                <input className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3.5 text-sm font-medium outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" placeholder="e.g. Web Development" />
-              </label>
-            )}
-            <label className="block text-xs font-bold text-slate-700">
-              Password
-              <input type="password" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3.5 text-sm font-medium outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" placeholder="••••••••" />
-            </label>
-            {!isRegister && <div className="flex justify-end"><Link href="#" className="text-xs font-bold text-blue-600">Forgot password?</Link></div>}
-            <button className="w-full rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700">{isInstructor ? "Submit instructor application" : page.button}</button>
-          </form>
-          <div className="my-6 flex items-center gap-4 text-[10px] font-bold uppercase tracking-wider text-slate-300"><span className="h-px flex-1 bg-slate-200" />or continue with<span className="h-px flex-1 bg-slate-200" /></div>
-          <button className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
-            <span className="text-base font-black text-blue-600">G</span> Continue with Google
-          </button>
-          <p className="mt-7 text-center text-xs text-slate-500">{page.foot} <Link href={page.href} className="font-black text-blue-600">{page.footLink}</Link></p>
-          {!isRegister && <Link href="/auth/register-instructor" className="mt-3 block text-center text-xs font-bold text-slate-400 hover:text-blue-600">Apply as an instructor</Link>}
+        <main id="konten" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
+          <h1 className="font-display text-[clamp(2rem,1.5rem+2vw,2.75rem)] leading-[1.1] font-medium tracking-[-0.015em] text-ink">{page.title}</h1>
+          <p className="mt-3 text-ink-muted">{page.lede}</p>
+
+          <p className="mt-6 flex items-start gap-2 rounded-md border border-line bg-surface px-3.5 py-3 text-sm leading-6 text-ink-muted">
+            <Icon name="info" className="mt-0.5 size-4 shrink-0 text-primary-strong" />
+            <span>
+              <span className="font-semibold text-ink">Versi pratinjau.</span> Form ini memeriksa isian di browser, tetapi belum terhubung ke server.
+            </span>
+          </p>
+
+          <div className="mt-8">
+            <AuthForm mode={mode} />
+          </div>
+
+          <p className="mt-8 text-sm text-ink-muted">
+            {page.switchText}{" "}
+            <Link href={page.switchHref} className="font-semibold text-primary-strong underline-offset-4 hover:underline">
+              {page.switchLink}
+            </Link>
+          </p>
+          {mode === "login" && (
+            <p className="mt-2 text-sm text-ink-muted">
+              Ingin mengajar?{" "}
+              <Link href="/auth/register-instructor" className="font-semibold text-primary-strong underline-offset-4 hover:underline">
+                Daftar sebagai instruktur
+              </Link>
+            </p>
+          )}
+        </main>
+      </div>
+
+      <aside aria-labelledby="info-samping" className="on-night hidden bg-night px-12 py-14 text-white lg:flex lg:flex-col lg:justify-center">
+        <div className="max-w-sm">
+          <h2 id="info-samping" className="font-display text-3xl font-medium tracking-[-0.01em]">
+            {page.asideTitle}
+          </h2>
+          <ul className="mt-8 space-y-7">
+            {page.aside.map((item) => (
+              <li key={item.title} className="border-t border-night-line pt-5">
+                <p className="font-semibold">{item.title}</p>
+                <p className="mt-1.5 text-sm leading-6 text-night-ink-muted">{item.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
-    </main>
+      </aside>
+    </div>
   );
 }

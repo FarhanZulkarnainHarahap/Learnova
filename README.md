@@ -1,4 +1,4 @@
-> Phase 1 security update: dependencies and CI are updated. These pages still display public demo data; authentication and LMS integration remain unfinished. Read [SECURITY.md](SECURITY.md) and the [Phase 1 roadmap](https://github.com/FarhanZulkarnainHarahap/Learnova-Api/blob/main/LEARNOVA_PRODUCTION_ROADMAP.md) before deployment.
+> Phase 1 security update: dependencies and CI are updated. The UI has been redesigned, but these pages still display public demo data; authentication and LMS integration remain unfinished. Read [SECURITY.md](SECURITY.md) and the [Phase 1 roadmap](https://github.com/FarhanZulkarnainHarahap/Learnova-Api/blob/main/LEARNOVA_PRODUCTION_ROADMAP.md) before deployment.
 
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:2563EB,100:38BDF8&text=Learnova%20Web&fontColor=FFFFFF&fontSize=46&fontAlignY=35&desc=Learning%20Platform%20UI%20with%20Role-Based%20Dashboards&descAlignY=58&animation=fadeIn" alt="Learnova Web animated header" />
@@ -17,52 +17,42 @@
 
 ## Overview
 
-**Learnova Web** is the frontend for a modern learning platform where students can learn courses, instructors can manage course content, and admins can control platform operations.
+**Learnova Web** is the frontend for a learning platform: students follow courses, instructors manage course content, and admins handle reviews, payments and users.
 
-The current web structure is intentionally focused:
+**Status: public preview.** Every page renders labelled demo data. Authentication, enrollment, payments and the lesson player are not connected to the API yet (see [SECURITY.md](SECURITY.md)).
 
 ```txt
 app/
-  auth/[mode]/page.tsx
-  dashboard/admin/page.tsx
-  dashboard/lecture/page.tsx
-  dashboard/student/page.tsx
-  page.tsx
-  layout.tsx
-  globals.css
+  page.tsx                 landing page
+  auth/[mode]/page.tsx     login, register, register-instructor
+  dashboard/{student,lecture,admin}/page.tsx
+  layout.tsx, globals.css  fonts, tokens, motion rules
 components/
-data/
+  ui/                      button, badge, panel, notice, progress, drawer, segmented, tabs, data-table, empty-state
+  landing/ auth/ dashboard/ currency/ motion/
+data/                      demo courses and demo dashboard records
+lib/                       currency formatting, form validation
 ```
 
-## Animated Experience
+## Design
 
-```txt
-Student Journey       Login -> Dashboard -> Continue Learning -> Quiz -> Certificate
-Instructor Studio    Login -> Course Studio -> Lessons -> Students -> Revenue
-Admin Console        Login -> Users -> Courses -> Approvals -> Payments -> Analytics
-```
+The visual system ("meja belajar editorial") is documented in [DESIGN.md](DESIGN.md): colour tokens with measured contrast, type scale (Newsreader display, Plus Jakarta Sans UI), spacing, components, states, and motion rules. Product context is in [PRODUCT.md](PRODUCT.md).
 
-## Features
+- Public pages: editorial layout, a real lesson-outline preview, a searchable demo catalogue, a numbered learning flow.
+- Dashboards: sidebar navigation (drawer under 1024px), one primary task per role, tables that become stacked lists on small screens.
+- Currency: prices can be shown in IDR, USD, EUR, JPY or CNY. Non-IDR amounts are estimates from a fixed rate table in `lib/currency.ts`; payment is always processed in Rupiah.
+- Motion: GSAP runs one hero entrance (headline words and lesson preview); everything else is CSS. `prefers-reduced-motion` is respected and content stays visible without JavaScript.
 
-- Landing page with Learnova branding and course highlights
-- Authentication pages for login, student registration, and instructor application
-- Student dashboard with progress, learning cards, certificates, payments, and wishlist menu
-- Lecture dashboard with course studio, curriculum, lessons, students, reviews, revenue, and coupon menu
-- Admin dashboard with command center, users, instructors, approvals, categories, payments, analytics, and notifications
-- Role-specific dashboard layouts and navigation
-- Responsive UI using the Learnova color palette
+## What is demo or not yet connected
 
-## Color Palette
-
-| Usage | Color |
+| Area | State |
 | --- | --- |
-| Navbar / Dark surface | `#0F172A` |
-| Course card dark | `#1E293B` |
-| Primary button | `#2563EB` |
-| Success badge | `#10B981` |
-| Progress gradient | `#2563EB -> #38BDF8` |
-| Muted text | `#64748B` |
-| Background | `#F8FAFC` |
+| Login and registration forms | Validate in the browser, mirror the API rules, send nothing |
+| Course catalogue | Six demo courses; search and filters run locally |
+| Dashboards | Demo personas and records (example.com emails), `noindex` |
+| Continue lesson, create course | Disabled, with the reason shown |
+| Admin approve/reject | Not offered: the API has no moderation endpoint |
+| Exchange rates | Static estimates, not market rates |
 
 ## Getting Started
 
@@ -81,19 +71,24 @@ npm run lint
 npm run typecheck
 npm run build
 npm run start
+npm test             # Playwright unit + e2e (starts `next start` on port 3100; run `npm run build` first)
+npm run test:unit    # unit tests only, no server
+npm run screenshots  # 7 routes x 5 widths into docs/screenshots/after
 ```
+
+Playwright needs its Chromium (`npx playwright install chromium`) and the system libraries it depends on (`npx playwright install-deps`, requires sudo).
 
 ## Routes
 
 | Route | Description |
 | --- | --- |
-| `/` | Public landing page |
-| `/auth/login` | Login page |
-| `/auth/register` | Student registration |
-| `/auth/register-instructor` | Instructor application |
-| `/dashboard/student` | Student learning dashboard |
-| `/dashboard/lecture` | Instructor dashboard |
-| `/dashboard/admin` | Admin dashboard |
+| `/` | Landing page and demo catalogue |
+| `/auth/login` | Login form (not connected) |
+| `/auth/register` | Student registration form (not connected) |
+| `/auth/register-instructor` | Instructor registration form (not connected) |
+| `/dashboard/student` | Student dashboard (demo) |
+| `/dashboard/lecture` | Instructor dashboard (demo) |
+| `/dashboard/admin` | Admin console (demo) |
 
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&height=110&section=footer&color=0:38BDF8,100:2563EB" alt="Animated footer" />

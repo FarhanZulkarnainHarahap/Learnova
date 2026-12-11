@@ -1,35 +1,58 @@
 import Link from "next/link";
+import { CurrencySelect } from "./currency/currency-select";
+import { SiteNavDrawer } from "./site-nav-drawer";
+import { ButtonLink } from "./ui/button";
 import { Icon } from "./ui-icon";
 
-export function Logo({ inverse = false }: { inverse?: boolean }) {
+export const publicLinks = [
+  { href: "/#kursus", label: "Kursus" },
+  { href: "/#cara-belajar", label: "Cara belajar" },
+  { href: "/#mengajar", label: "Mengajar" },
+  { href: "/dashboard/student", label: "Dashboard demo" },
+] as const;
+
+export function Logo({ tone = "ink", compact = false }: { tone?: "ink" | "white"; compact?: boolean }) {
   return (
-    <Link href="/" className={`flex items-center gap-2.5 text-xl font-black tracking-tight ${inverse ? "text-white" : "text-slate-900"}`}>
-      <span className="grid size-9 place-items-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
-        <Icon name="book" className="size-5" />
+    <Link
+      href="/"
+      className={`inline-flex items-center gap-2.5 rounded-md text-lg font-extrabold tracking-[-0.02em] ${tone === "white" ? "text-white" : "text-ink"}`}
+    >
+      <span className="grid size-8 place-items-center rounded-md bg-primary text-white">
+        <Icon name="book" className="size-4.5" />
       </span>
-      Learnova<span className="text-blue-500">.</span>
+      <span className={compact ? "sr-only sm:not-sr-only" : undefined}>Learnova</span>
     </Link>
   );
 }
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-8 px-5 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/95">
+      <div className="mx-auto flex h-16 max-w-page items-center gap-6 px-5 sm:px-8">
         <Logo />
-        <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex">
-          <Link href="/dashboard/student" className="flex items-center gap-1.5 hover:text-blue-600"><Icon name="grid" className="size-4" />Demo</Link>
-          <Link href="/#benefits" className="hover:text-blue-600">Why Learnova</Link>
-          <Link href="/#instructors" className="hover:text-blue-600">Instructors</Link>
+        <nav aria-label="Navigasi utama" className="hidden md:block">
+          <ul className="flex items-center gap-1">
+            {publicLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="rounded-md px-3 py-2 text-sm font-semibold text-ink-muted transition-colors duration-(--dur-fast) hover:bg-surface-sunken hover:text-ink"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
-        <label className="ml-auto hidden max-w-xs flex-1 items-center gap-2 rounded-full bg-slate-100 px-4 py-2.5 text-slate-400 lg:flex">
-          <Icon name="search" className="size-4" />
-          <input className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" placeholder="What do you want to learn?" />
-        </label>
-        <div className="ml-auto flex items-center gap-3 lg:ml-0">
-          <Link href="/auth/login" className="hidden rounded-full px-4 py-2 text-sm font-bold text-slate-700 transition hover:text-blue-600 sm:block">Log in</Link>
-          <Link href="/auth/register" className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700">Get started</Link>
-          <button aria-label="Open menu" className="text-slate-700 md:hidden"><Icon name="menu" /></button>
+        <div className="ml-auto flex items-center gap-2">
+          <div className="hidden xl:block">
+            <CurrencySelect id="mata-uang-header" />
+          </div>
+          <ButtonLink href="/auth/login" variant="ghost" className="hidden md:inline-flex">
+            Masuk
+          </ButtonLink>
+          <ButtonLink href="/auth/register">Buat akun</ButtonLink>
+          <SiteNavDrawer links={publicLinks} />
         </div>
       </div>
     </header>

@@ -1,114 +1,270 @@
-import Link from "next/link";
-import { DashboardShell, StatCard } from "@/components/dashboard-shell";
-import { Icon } from "@/components/ui-icon";
-import { courses } from "@/data/courses";
+import {
+  enrollments,
+  instructorCourses,
+  payments,
+  pendingCourses,
+  pendingInstructors,
+  studentSummary,
+  teachingTasks,
+  upcomingLessons,
+} from "@/data/demo-dashboard";
+import { AdminPayments } from "./dashboard/admin-payments";
+import { AdminUsers } from "./dashboard/admin-users";
+import { LectureCourses } from "./dashboard/lecture-courses";
+import { StudentCourses } from "./dashboard/student-courses";
+import { DashboardHeading, DashboardShell } from "./dashboard-shell";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { DataTable } from "./ui/data-table";
+import { Notice, UnavailableNote } from "./ui/notice";
+import { Panel } from "./ui/panel";
+import { Progress } from "./ui/progress";
+import { Tabs } from "./ui/tabs";
+import { Icon } from "./ui-icon";
 
-export function StudentDashboard() {
+function DemoIntro({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <div id="overview">
-        <p className="section-label">Keep growing</p>
-        <h1 className="mt-2 text-3xl font-black tracking-[-0.05em]">Good evening, Alya.</h1>
-        <p className="mt-2 text-sm text-slate-500">A little progress every day adds up. Pick up where you left off.</p>
-      </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon="book" label="Enrolled courses" value="8" detail="+2 this month" />
-        <StatCard icon="check" label="Completed lessons" value="126" detail="82% progress" />
-        <StatCard icon="award" label="Certificates earned" value="4" detail="+1 new" />
-        <StatCard icon="clock" label="Learning hours" value="48h" detail="+6h this week" />
-      </div>
-      <section id="continue" className="mt-8">
-        <div className="flex items-center justify-between"><h2 className="text-lg font-black">Continue learning</h2><Link href="#" className="text-xs font-black text-blue-600">View all</Link></div>
-        <div className="mt-4 grid gap-4 xl:grid-cols-2">
-          {courses.slice(0, 2).map((course, index) => (
-            <article className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row" key={course.slug}>
-              <div className={`grid h-32 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${course.accent} sm:w-40`}><Icon name={course.icon as "code"} className="size-10 text-white" /></div>
-              <div className="flex-1">
-                <p className="text-[10px] font-black uppercase tracking-wider text-blue-600">{course.category}</p>
-                <h3 className="mt-2 text-sm font-black">{course.title}</h3>
-                <p className="mt-2 text-xs text-slate-400">Next: {index ? "Working with design systems" : "Routing in Next.js"}</p>
-                <div className="mt-4 flex items-center justify-between text-[11px] font-bold"><span className="text-slate-500">Course progress</span><span className="text-blue-600">{index ? "42" : "68"}%</span></div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400 ${index ? "w-2/5" : "w-2/3"}`} /></div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section id="courses" className="mt-8 grid gap-5 xl:grid-cols-[1fr_300px]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-base font-black">Your weekly activity</h2><div className="mt-6 flex h-32 items-end justify-between gap-3">{[35, 55, 42, 80, 68, 95, 48].map((height, index) => <div className="flex flex-1 flex-col items-center gap-2" key={index}><span className="w-full max-w-8 rounded-t-md bg-gradient-to-t from-blue-600 to-sky-400" style={{ height }} /><span className="text-[10px] font-bold text-slate-400">{["M","T","W","T","F","S","S"][index]}</span></div>)}</div></div>
-        <div className="rounded-2xl bg-slate-950 p-5 text-white"><span className="grid size-10 place-items-center rounded-xl bg-blue-600 text-blue-100"><Icon name="award" /></span><h2 className="mt-5 text-base font-black">One step closer!</h2><p className="mt-2 text-xs leading-6 text-slate-400">Finish your current course and unlock a new certificate.</p></div>
-      </section>
-    </>
+    <Notice tone="warning" title="Dashboard demo" className="mb-8">
+      {children}
+    </Notice>
   );
 }
 
-export function LectureDashboard() {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <>
-      <div id="overview" className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="section-label">Instructor space</p><h1 className="mt-2 text-3xl font-black tracking-[-0.05em]">Welcome back, Sarah.</h1><p className="mt-2 text-sm text-slate-500">Your students are moving forward. Here is the latest.</p></div>
-        <button className="rounded-full bg-blue-600 px-5 py-3 text-xs font-black text-white">+ Create new course</button>
-      </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon="book" label="Published courses" value="12" detail="+2 drafts" />
-        <StatCard icon="users" label="Total students" value="18.6K" detail="+12.5%" />
-        <StatCard icon="wallet" label="Total revenue" value="Rp 48M" detail="+18.2%" />
-        <StatCard icon="star" label="Average rating" value="4.9" detail="238 reviews" />
-      </div>
-      <section id="courses" className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="flex items-center justify-between"><h2 className="text-lg font-black">Your courses</h2><Link href="#" className="text-xs font-black text-blue-600">Manage courses</Link></div>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-xs">
-            <thead className="text-slate-400"><tr><th className="pb-4">Course</th><th>Students</th><th>Rating</th><th>Revenue</th><th>Status</th></tr></thead>
-            <tbody className="font-semibold text-slate-600">{courses.slice(0, 4).map((course, index) => <tr className="border-t border-slate-100" key={course.slug}><td className="py-4 font-bold text-slate-800">{course.title}</td><td>{course.students}</td><td>{course.rating}</td><td>Rp {[12, 8, 6, 4][index]}M</td><td><span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-black text-emerald-600">Published</span></td></tr>)}</tbody>
-          </table>
-        </div>
-      </section>
-    </>
+    <div className="min-w-0">
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className="tabular mt-1 text-2xl font-bold tracking-[-0.02em] text-ink">{value}</dd>
+    </div>
   );
 }
 
-export function AdminDashboard() {
-  return (
-    <>
-      <div id="overview"><p className="section-label">Platform overview</p><h1 className="mt-2 text-3xl font-black tracking-[-0.05em]">Admin dashboard</h1><p className="mt-2 text-sm text-slate-500">Monitor Learnova activity and keep the learning experience healthy.</p></div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon="users" label="Total users" value="24.8K" detail="+14.2%" />
-        <StatCard icon="book" label="Active courses" value="524" detail="+28 new" />
-        <StatCard icon="wallet" label="Transactions" value="3,842" detail="+9.8%" />
-        <StatCard icon="chart" label="Platform revenue" value="Rp 182M" detail="+21.4%" />
-      </div>
-      <section id="approvals" className="mt-8 grid gap-5 xl:grid-cols-[1fr_360px]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between"><h2 className="text-lg font-black">Course approval queue</h2><Link href="#" className="text-xs font-black text-blue-600">View all</Link></div>
-          <div className="mt-4 space-y-2">{courses.slice(2, 6).map((course) => <div className="flex items-center gap-3 rounded-xl border border-slate-100 p-3" key={course.slug}><span className={`grid size-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${course.accent}`}><Icon name={course.icon as "code"} className="size-4 text-white" /></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-black">{course.title}</p><p className="mt-1 text-[10px] text-slate-400">{course.instructor}</p></div><button className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-black text-emerald-600">Review</button></div>)}</div>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-black">Recent activity</h2><div className="mt-5 space-y-5">{["New instructor application received", "Course payment completed", "New course submitted for review", "Certificate issued to student"].map((item, index) => <div className="flex gap-3" key={item}><span className={`mt-1 size-2 shrink-0 rounded-full ${["bg-blue-500","bg-emerald-500","bg-violet-500","bg-amber-500"][index]}`} /><div><p className="text-xs font-bold">{item}</p><p className="mt-1 text-[10px] text-slate-400">{index + 2} minutes ago</p></div></div>)}</div></div>
-      </section>
-    </>
-  );
-}
+/* ---------------- Student ---------------- */
 
 export function StudentDashboardPage() {
+  const current = enrollments.find((item) => item.state === "berjalan");
+  const active = enrollments.filter((item) => item.state === "berjalan").length;
+  const hours = Math.floor(studentSummary.minutesThisWeek / 60);
+  const minutes = studentSummary.minutesThisWeek % 60;
+
   return (
     <DashboardShell role="student">
-      <StudentDashboard />
+      <DemoIntro>Semua kursus, progres, dan nama di halaman ini adalah contoh. Halaman ini publik dan tidak memuat data akun siapa pun.</DemoIntro>
+      <DashboardHeading title="Halo, Alya">
+        <p>
+          Ada {active} kursus yang sedang berjalan. Mulai dari pelajaran berikutnya di bawah ini.
+        </p>
+      </DashboardHeading>
+
+      {current && (
+        <section id="lanjutkan" aria-labelledby="lanjutkan-judul" className="mt-8 grid overflow-hidden rounded-lg border border-line bg-surface shadow-raised lg:grid-cols-[1.4fr_1fr]">
+          <div className="p-6 sm:p-8">
+            <h2 id="lanjutkan-judul" className="text-[0.8125rem] font-semibold text-primary-strong">
+              Lanjutkan belajar · {current.module}
+            </h2>
+            <p className="mt-2 text-[1.375rem] leading-snug font-bold tracking-[-0.015em] text-ink">{current.title}</p>
+            <Progress className="mt-5 max-w-md" value={current.progress} label={`Progres ${current.title}`} />
+            <div className="mt-6 rounded-md bg-primary-soft px-4 py-3">
+              <p className="text-[0.8125rem] font-semibold text-primary-ink">Pelajaran berikutnya</p>
+              <p className="mt-0.5 font-semibold text-ink">
+                {current.nextLesson} <span className="font-normal text-ink-muted">· {current.nextLessonMinutes} menit</span>
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Button size="lg" disabled aria-describedby="lanjutkan-catatan">
+                <Icon name="play" className="size-4 fill-current" /> Lanjutkan pelajaran
+              </Button>
+              <span id="lanjutkan-catatan">
+                <UnavailableNote>Pemutar pelajaran belum tersedia di versi pratinjau.</UnavailableNote>
+              </span>
+            </div>
+          </div>
+          <div className="border-t border-line bg-desk/60 p-6 sm:p-8 lg:border-t-0 lg:border-l">
+            <h3 className="text-sm font-semibold text-ink-muted">Urutan di modul ini</h3>
+            <ol className="mt-3 space-y-3">
+              {upcomingLessons.map((lesson, index) => (
+                <li key={lesson.title} className="flex items-start gap-3">
+                  <span className={`tabular mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-[0.75rem] font-bold ${index === 0 ? "bg-accent-ink text-white" : "border border-line-strong text-ink-subtle"}`}>
+                    {index + 1}
+                  </span>
+                  <span className="min-w-0 flex-1 text-sm text-ink">{lesson.title}</span>
+                  <span className="tabular text-[0.8125rem] text-ink-subtle">{lesson.minutes} mnt</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      <div className="mt-8 grid gap-6 xl:grid-cols-[1fr_20rem]">
+        <Panel id="kursus-saya" title="Kursus saya" description="Filter berjalan di browser atas daftar contoh.">
+          <StudentCourses />
+        </Panel>
+        <div className="space-y-6">
+          <Panel id="ringkasan" title="Ringkasan">
+            <dl className="grid grid-cols-2 gap-5 xl:grid-cols-1">
+              <Stat label="Kursus berjalan" value={String(active)} />
+              <Stat label="Pelajaran selesai" value={String(studentSummary.lessonsDone)} />
+              <Stat label="Waktu belajar minggu ini" value={`${hours} j ${minutes} m`} />
+            </dl>
+          </Panel>
+          <UnavailableNote>Sedang disiapkan: kuis, sertifikat, riwayat pembayaran, dan wishlist.</UnavailableNote>
+        </div>
+      </div>
     </DashboardShell>
   );
 }
+
+/* ---------------- Instructor ---------------- */
 
 export function LectureDashboardPage() {
+  const count = (status: string) => instructorCourses.filter((course) => course.status === status).length;
+  const students = instructorCourses.reduce((sum, course) => sum + (course.students ?? 0), 0);
+
   return (
     <DashboardShell role="lecture">
-      <LectureDashboard />
+      <DemoIntro>Kursus, jumlah siswa, dan tanggal di halaman ini adalah contoh. Mengedit kursus belum tersedia di API.</DemoIntro>
+      <DashboardHeading
+        title="Studio instruktur"
+        action={
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <Button disabled aria-describedby="buat-kursus-catatan">
+              <Icon name="pen" className="size-4" /> Buat kursus
+            </Button>
+            <span id="buat-kursus-catatan">
+              <UnavailableNote>Pembuat kursus belum tersedia di pratinjau.</UnavailableNote>
+            </span>
+          </div>
+        }
+      >
+        <p>Kelola status kursus Anda dan lihat apa yang masih perlu dilengkapi sebelum diajukan.</p>
+      </DashboardHeading>
+
+      <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg border border-line bg-surface p-5 shadow-raised sm:p-6 md:grid-cols-4 md:divide-x md:divide-line [&>div]:md:px-6 [&>div:first-child]:md:pl-0">
+        <Stat label="Terbit" value={String(count("PUBLISHED"))} />
+        <Stat label="Menunggu tinjauan" value={String(count("PENDING"))} />
+        <Stat label="Draf" value={String(count("DRAFT"))} />
+        <Stat label="Siswa di kursus terbit" value={students.toLocaleString("id-ID")} />
+      </dl>
+
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_20rem]">
+        <Panel id="kursus" title="Kursus" description="Cari dan filter berjalan di browser atas daftar contoh.">
+          <LectureCourses />
+        </Panel>
+        <Panel id="perlu-dilengkapi" title="Perlu dilengkapi">
+          <ul className="space-y-4">
+            {teachingTasks.map((item) => (
+              <li key={item.course} className="flex gap-3">
+                <Icon name={item.tone === "warning" ? "alert" : "clock"} className={`mt-0.5 size-4.5 shrink-0 ${item.tone === "warning" ? "text-warning" : "text-primary-strong"}`} />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">{item.course}</p>
+                  <p className="mt-0.5 text-sm text-ink-muted">{item.task}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
     </DashboardShell>
   );
 }
 
+/* ---------------- Admin ---------------- */
+
 export function AdminDashboardPage() {
+  const pendingPayments = payments.filter((payment) => payment.status === "PENDING").length;
+  const actions = [
+    { count: pendingInstructors.length, text: "instruktur menunggu persetujuan", href: "#tinjauan", icon: "users" as const },
+    { count: pendingCourses.length, text: "kursus menunggu tinjauan", href: "#tinjauan", icon: "book" as const },
+    { count: pendingPayments, text: "pembayaran masih menunggu verifikasi", href: "#pembayaran", icon: "wallet" as const },
+  ];
+
   return (
     <DashboardShell role="admin">
-      <AdminDashboard />
+      <DemoIntro>Nama, email, dan transaksi di halaman ini fiktif. Aksi moderasi dan rekonsiliasi belum terhubung ke API.</DemoIntro>
+      <DashboardHeading title="Konsol admin">
+        <p>Antrean yang menunggu keputusan ada di atas; data transaksi dan pengguna di bawahnya.</p>
+      </DashboardHeading>
+
+      <section id="tindakan" aria-labelledby="tindakan-judul" className="mt-8">
+        <h2 id="tindakan-judul" className="sr-only">
+          Perlu tindakan
+        </h2>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {actions.map((action) => (
+            <li key={action.text}>
+              <a
+                href={action.href}
+                className="group flex h-full items-center gap-4 rounded-lg border border-line bg-surface p-4 shadow-raised transition-colors duration-(--dur-fast) hover:border-control"
+              >
+                <span className="tabular grid size-11 shrink-0 place-items-center rounded-md bg-warning-soft text-lg font-bold text-warning">{action.count}</span>
+                <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{action.text}</span>
+                <Icon name="arrow" className="size-4 text-ink-subtle transition-transform duration-(--dur-base) group-hover:translate-x-0.5" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Panel id="tinjauan" title="Antrean tinjauan" className="mt-6">
+        <UnavailableNote className="mb-4">Setujui dan tolak belum tersedia: API belum punya endpoint moderasi, jadi tidak ada tombol aksi di sini.</UnavailableNote>
+        <Tabs
+          label="Jenis tinjauan"
+          tabs={[
+            {
+              id: "instruktur",
+              label: "Instruktur",
+              count: pendingInstructors.length,
+              panel: (
+                <DataTable
+                  caption="Instruktur menunggu persetujuan (data demo)"
+                  rows={pendingInstructors}
+                  rowKey={(row) => row.id}
+                  columns={[
+                    { key: "name", header: "Nama", primary: true, cell: (row) => row.name },
+                    { key: "email", header: "Email", cell: (row) => row.email },
+                    { key: "registered", header: "Mendaftar", cell: (row) => row.registered },
+                    { key: "status", header: "Status", cell: () => <Badge tone="warning" dot>Menunggu persetujuan</Badge> },
+                  ]}
+                  empty={null}
+                />
+              ),
+            },
+            {
+              id: "kursus",
+              label: "Kursus",
+              count: pendingCourses.length,
+              panel: (
+                <DataTable
+                  caption="Kursus menunggu tinjauan (data demo)"
+                  rows={pendingCourses}
+                  rowKey={(row) => row.id}
+                  columns={[
+                    { key: "title", header: "Kursus", primary: true, cell: (row) => row.title },
+                    { key: "instructor", header: "Instruktur", cell: (row) => row.instructor },
+                    { key: "lessons", header: "Pelajaran", align: "right", cell: (row) => row.lessons },
+                    { key: "submitted", header: "Diajukan", cell: (row) => row.submitted },
+                  ]}
+                  empty={null}
+                />
+              ),
+            },
+          ]}
+        />
+      </Panel>
+
+      <Panel
+        id="pembayaran"
+        title="Pembayaran"
+        description="Status mengikuti verifikasi server ke Midtrans. Refund sebagian tetap memberi akses; refund penuh mencabut akses dari pembelian itu."
+        className="mt-6"
+      >
+        <AdminPayments />
+      </Panel>
+
+      <Panel id="pengguna" title="Pengguna" className="mt-6">
+        <AdminUsers />
+      </Panel>
     </DashboardShell>
   );
 }
